@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b15"><title>Ek Cup Adda | Cafe & Fast Food</title>
+<style>
+:root{--bg:#101713;--panel:#19251d;--gold:#d8b56b;--cream:#f5ead2;--muted:#b8b09e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--cream);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:30px 18px 24px;text-align:center;background:radial-gradient(ellipse at top,#34472f,#101713 70%);border-bottom:1px solid #66532f}
+.logo{font-family:Georgia,serif;color:var(--gold);font-size:clamp(32px,8vw,48px);font-weight:bold}header p{margin:8px 0;color:var(--muted)}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;position:sticky;top:0;background:#101713ed;z-index:2}
+nav a{color:var(--gold);border:1px solid #66532f;border-radius:20px;padding:7px 13px;text-decoration:none;font-size:14px}
+main{max-width:900px;margin:auto;padding:16px}.intro{text-align:center;color:var(--muted);margin:10px 0 24px}
+h2{color:var(--gold);font-family:Georgia,serif;border-bottom:1px solid #5a492c;padding-bottom:8px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.item,.panel{background:var(--panel);border:1px solid #3d4939;border-radius:14px;padding:14px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px}.item strong{display:block}.price{color:var(--gold);white-space:nowrap}
+button{border:0;border-radius:10px;background:var(--gold);color:#1b1b13;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:transparent;color:var(--gold);border:1px solid #806a3d}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 10px}
+label{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}
+input,textarea,select{width:100%;background:#0e1511;border:1px solid #52604c;border-radius:9px;padding:12px;color:var(--cream);font:inherit}
+textarea{min-height:75px} .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.total{font-size:20px;color:var(--gold);font-weight:800;margin:14px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+.admin-link{display:inline-block;margin-top:12px;color:#9b8b68;font-size:12px;text-decoration:underline}.admin-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #3d4939}.admin-row:last-child{border:0}.admin-actions{display:flex;gap:6px}.admin-actions button{padding:7px 9px}.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);padding:28px 16px;border-top:1px solid #443a28;margin-top:35px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.item{padding:12px}}
+</style></head>
+<body>
+<header><div class="logo">এক কাপ আড্ডা</div><h1 style="font:22px Georgia;color:#f5ead2;margin:8px 0">EK CUP ADDA</h1><p>Tea • Shakes • Snacks • Good Conversations</p></header>
+<nav><a href="#menu">Menu</a><a href="#order">Order</a><a href="#booking">Table Booking</a><a href="#contact">Contact</a></nav>
+<main>
+<p class="intro">Welcome to Ek Cup Adda — your neighbourhood adda spot in Rangapani.</p>
+<section id="menu"><h2>Tea & Coffee</h2><div class="grid" id="tea"></div>
+<h2>Shakes</h2><div class="grid" id="shakes"></div>
+<h2>Snacks</h2><div class="grid" id="snacks"></div>
+<h2>Special Snacks</h2><div class="grid" id="special"></div>
+<h2>Combo Meals</h2><div class="grid" id="combos"></div></section>
+<section id="order"><h2>Your Order</h2><div class="panel"><div id="cart">Your cart is empty.</div><div class="total" id="total">Total: ₹0</div>
+<label for="customer">Your name</label><input id="customer" placeholder="Enter your name">
+<label for="phone">Phone number</label><input id="phone" type="tel" placeholder="Enter your phone number">
+<label for="orderType">Order type</label><select id="orderType"><option>Takeaway</option><option>Dine-in</option></select>
+<label for="notes">Notes (optional)</label><textarea id="notes" placeholder="Any special instructions?"></textarea>
+<div class="actions"><button onclick="sendOrder()">Send order on WhatsApp</button></div>
+<p class="small">Your order message will go to Ek Cup Adda on WhatsApp. Tap Send in WhatsApp to submit it.</p></div></section>
+<section id="booking"><h2>Table Booking</h2><div class="panel">
+<label for="bname">Your name</label><input id="bname" placeholder="Enter your name">
+<div class="row"><div><label for="bphone">Phone number</label><input id="bphone" type="tel" placeholder="Phone number"></div><div><label for="guests">Guests</label><input id="guests" type="number" min="1" value="2"></div></div>
+<div class="row"><div><label for="bdate">Date</label><input id="bdate" type="date"></div><div><label for="btime">Time</label><input id="btime" type="time"></div></div>
+<label for="bnotes">Additional request</label><textarea id="bnotes" placeholder="Optional"></textarea>
+<div class="actions"><button onclick="sendBooking()">Send booking request on WhatsApp</button></div>
+<p class="small">Booking is a request and is confirmed only after the cafe replies.</p></div></section>
+<section id="contact"><h2>Contact & Location</h2><div class="panel"><p><strong>Ek Cup Adda</strong></p><p>Rangapani, Old Market, opposite Bandhan Bank, West Bengal, India.</p><p>Phone / WhatsApp: <a style="color:var(--gold)" href="https://wa.me/918918979324">8918979324</a></p><p><strong>Opening Hours</strong><br>Monday – Saturday: 11:00 AM – 10:00 PM<br>Sunday: Closed</p></div></section>
+</main><footer>Made with warmth at Ek Cup Adda ☕<br><a class="admin-link" href="#admin" onclick="openAdmin();return false">Admin</a></footer>
+<section id="admin" class="panel hidden" style="max-width:900px;margin:20px auto;padding:18px"><h2>Admin Panel</h2><div id="adminLogin"><p class="small">Enter your admin PIN to manage menu items.</p><label for="adminPin">Admin PIN</label><input id="adminPin" type="password" inputmode="numeric" placeholder="Enter PIN"><div class="actions"><button onclick="loginAdmin()">Unlock Admin</button></div><p class="small">Admin PIN দিয়ে প্রবেশ করুন। PIN সার্ভারে নিরাপদে সেট করা থাকবে।</p></div><div id="adminTools" class="hidden"><div class="row"><div><label for="adminCategory">Category</label><select id="adminCategory"><option value="tea">Tea & Coffee</option><option value="shakes">Shakes</option><option value="snacks">Snacks</option><option value="special">Special Snacks</option><option value="combos">Combo Meals</option></select></div><div><label for="adminPrice">Price (₹)</label><input id="adminPrice" type="number" min="0" placeholder="Price"></div></div><label for="adminName">Item name</label><input id="adminName" placeholder="Enter item name"><div class="actions"><button onclick="saveMenuItem()">Add item</button><button class="secondary" onclick="logoutAdmin()">Lock</button></div><p class="small">Changes are saved online and appear for all visitors.</p><div id="adminList"></div></div></section>
+<script>
+const orderNumber='918918979324';
+const bookingNumber='918918979324';
+let menus={
+tea:[['Tea',10],['Green Tea',30],['Masala Tea',20],['Coffee',30],['Cold Coffee',70]],
+shakes:[['Mango Shake',60],['Banana & Strawberry Shake',70],['Watermelon Shake',60],['Oreo Shake',70],['Chocolate Shake',80]],
+snacks:[['Honey Garlic Chicken (1 plate)',80],['Chilli Chicken (6 pcs)',120],['Chicken Pokoda',60],['Veg Chow Mein',30],['Egg Chow Mein',40],['Chicken Chow Mein',60],['Pasta',50],['Maggie with Egg',30],['French Fries',40],['Wai Wai Fry',30],['Wai Wai Makha',20]],
+special:[['Crispy Chili Baby Corn',139],['Crispy Potato Nuggets (6 pcs)',80],['Chana Chaat',40],['Chicken Egg Roll',80],['Egg Roll',40],['Veg Momo',40],['Chicken Momo',60]],
+combos:[['Combo 1 — Chicken Momo + Fries + Masala Tea',109],['Combo 2 — Veg Chow Mein + Chilli Chicken + Fries + Potato Nuggets + Chicken Pokoda',169],['Combo 3 — Baby Corn + Chicken Egg Roll + Cold Coffee',270],['Combo 4 — Korean Fried Chicken + Potato Nuggets + Oreo Shake',279],['Combo 5 — Honey Garlic Chicken + Chicken Lollipop (3 pcs) + Fries + Veg Momo + Cold Coffee',290],['Combo 6 — Chilli Chicken + Potato Nuggets + Chicken Pokoda + Fries + Chocolate Shake',259]]
+};
+let cart={};
+const defaultMenus=JSON.parse(JSON.stringify(menus));
+let adminUnlocked=false;
+async function loadOnlineMenu(){try{const r=await fetch('/api/menu');if(!r.ok)throw new Error('Menu load failed');const d=await r.json();if(d.menus&&typeof d.menus==='object')menus=d.menus;renderMenu();renderAdminList()}catch(e){console.warn('Online menu unavailable; showing built-in menu.',e)}}
+async function persistMenus(){if(!adminUnlocked){alert('Please unlock Admin first.');return}try{const r=await fetch('/api/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',pin:window.currentAdminPin,menus})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Save failed');renderMenu();renderAdminList();alert('Menu saved online successfully.')}catch(e){alert('Online save failed: '+e.message)}}
+function renderMenu(){for(const [key,items] of Object.entries(menus)){document.getElementById(key).innerHTML=items.map(([name,price],i)=>`<div class="item"><div><strong>${name}</strong><span class="price">₹${price}</span></div><button onclick="add('${key}',${i})">Add +</button></div>`).join('')}}
+function add(k,i){const [name,price]=menus[k][i];cart[name]=cart[name]?{price,qty:cart[name].qty+1}:{price,qty:1};renderCart()}
+function change(name,d){cart[name].qty+=d;if(cart[name].qty<=0)delete cart[name];renderCart()}
+function renderCart(){let entries=Object.entries(cart);document.getElementById('cart').innerHTML=entries.length?entries.map(([n,v])=>`<div class="item"><div>${n}<div class="small">₹${v.price} × ${v.qty}</div></div><div class="qty"><button class="secondary" onclick="change(${JSON.stringify(n)},-1)">−</button>${v.qty}<button onclick="change(${JSON.stringify(n)},1)">+</button></div></div>`).join(''):'Your cart is empty.';document.getElementById('total').textContent='Total: ₹'+entries.reduce((s,[,v])=>s+v.price*v.qty,0)}
+function wa(number,msg){window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank')}
+function sendOrder(){if(!Object.keys(cart).length){alert('Please add at least one item.');return}let name=document.getElementById('customer').value.trim(),phone=document.getElementById('phone').value.trim();if(!name||!phone){alert('Please enter your name and phone number.');return}let lines=Object.entries(cart).map(([n,v])=>`${n} x ${v.qty} = ₹${v.price*v.qty}`);let total=Object.values(cart).reduce((s,v)=>s+v.price*v.qty,0);wa(orderNumber,`EK CUP ADDA — NEW ORDER\nName: ${name}\nPhone: ${phone}\nType: ${document.getElementById('orderType').value}\n\n${lines.join('\n')}\n\nTotal: ₹${total}\nNotes: ${document.getElementById('notes').value||'None'}`)}
+function sendBooking(){let name=document.getElementById('bname').value.trim(),phone=document.getElementById('bphone').value.trim(),date=document.getElementById('bdate').value,time=document.getElementById('btime').value;if(!name||!phone||!date||!time){alert('Please fill name, phone, date and time.');return}wa(bookingNumber,`EK CUP ADDA — TABLE BOOKING REQUEST\nName: ${name}\nPhone: ${phone}\nGuests: ${document.getElementById('guests').value}\nDate: ${date}\nTime: ${time}\nRequest: ${document.getElementById('bnotes').value||'None'}\nPlease confirm availability.`)}
+function openAdmin(){document.getElementById('admin').classList.remove('hidden');document.getElementById('admin').scrollIntoView({behavior:'smooth'});}
+async function loginAdmin(){const pin=document.getElementById('adminPin').value;try{const r=await fetch('/api/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',pin})});const d=await r.json();if(!r.ok||!d.ok)throw new Error('Incorrect PIN');window.currentAdminPin=pin;adminUnlocked=true;document.getElementById('adminLogin').classList.add('hidden');document.getElementById('adminTools').classList.remove('hidden');renderAdminList()}catch(e){alert('PIN সঠিক নয় অথবা সার্ভার সেটআপ হয়নি।')}}
+function logoutAdmin(){adminUnlocked=false;window.currentAdminPin='';document.getElementById('adminTools').classList.add('hidden');document.getElementById('adminLogin').classList.remove('hidden');document.getElementById('adminPin').value='';}
+function saveMenuItem(){const c=document.getElementById('adminCategory').value,n=document.getElementById('adminName').value.trim(),p=Number(document.getElementById('adminPrice').value);if(!n||!Number.isFinite(p)||p<0){alert('Enter a valid item name and price.');return}menus[c].push([n,p]);persistMenus();document.getElementById('adminName').value='';document.getElementById('adminPrice').value='';}
+function editMenuItem(c,i){const old=menus[c][i],n=prompt('Item name:',old[0]);if(n===null)return;const p=prompt('Price in rupees:',old[1]);if(p===null)return;if(!n.trim()||!Number.isFinite(Number(p))||Number(p)<0){alert('Invalid name or price.');return}menus[c][i]=[n.trim(),Number(p)];persistMenus()}
+function deleteMenuItem(c,i){if(confirm('Delete '+menus[c][i][0]+'?')){menus[c].splice(i,1);persistMenus()}}
+function renderAdminList(){const el=document.getElementById('adminList');if(!el)return;el.innerHTML='';for(const [c,items] of Object.entries(menus)){const heading=document.createElement('h3');heading.textContent=({tea:'Tea & Coffee',shakes:'Shakes',snacks:'Snacks',special:'Special Snacks',combos:'Combo Meals'})[c];el.appendChild(heading);items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='admin-row';const info=document.createElement('span');info.textContent=name+' — ₹'+price;const actions=document.createElement('div');actions.className='admin-actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>editMenuItem(c,i);const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=()=>deleteMenuItem(c,i);actions.append(edit,del);row.append(info,actions);el.appendChild(row)})}}
+
+renderMenu();renderCart();loadOnlineMenu();
+</script></body></html>
