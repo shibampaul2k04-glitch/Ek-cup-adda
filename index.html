@@ -70,8 +70,38 @@ const defaultMenus=JSON.parse(JSON.stringify(menus));
 let adminUnlocked=false;
 async function loadOnlineMenu(){try{const r=await fetch('/api/menu');if(!r.ok)throw new Error('Menu load failed');const d=await r.json();if(d.menus&&typeof d.menus==='object')menus=d.menus;renderMenu();renderAdminList()}catch(e){console.warn('Online menu unavailable; showing built-in menu.',e)}}
 async function persistMenus(){if(!adminUnlocked){alert('Please unlock Admin first.');return}try{const r=await fetch('/api/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'save',pin:window.currentAdminPin,menus})});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'Save failed');renderMenu();renderAdminList();alert('Menu saved online successfully.')}catch(e){alert('Online save failed: '+e.message)}}
-function renderMenu(){for(const [key,items] of Object.entries(menus)){document.getElementById(key).innerHTML=items.map(([name,price],i)=>`<div class="item"><div><strong>${name}</strong><span class="price">₹${price}</span></div><button onclick="add('${key}',${i})">Add +</button></div>`).join('')}}
-function add(k,i){const [name,price]=menus[k][i];cart[name]=cart[name]?{price,qty:cart[name].qty+1}:{price,qty:1};renderCart()}
+function renderMenu(){
+  for(const [key,items] of Object.entries(menus)){
+    document.getElementById(key).innerHTML=items.map((item,i)=>{
+      const name=item[0],price=item[1];
+      const available=item.length<3?true:item[2];
+      return `<div class="item">
+        <div>
+          <strong>${name}</strong>
+          <span class="price">₹${price}</span>
+          <div style="font-size:12px;font-weight:bold;color:${available?'#75d58a':'#ff7777'}">
+            ${available?'Available':'Out of Stock'}
+          </div>
+        </div>
+        <button ${available?'':'disabled'} style="${available?'':'opacity:.5;cursor:not-allowed'}" onclick="add('${key}',${i})">
+          ${available?'Add +':'Out of Stock'}
+        </button>
+      </div>`;
+        }).join('');
+  }
+}
+function add(k,i){
+  const item=menus[k][i];
+  const name=item[0],price=item[1];
+  const available=item.length<3?true:item[2];
+  if(!available){
+    alert('This item is currently out of stock.');
+    return;
+  }
+  cart[name]=cart[name]?{price,qty:cart[name].qty+1}:{price,qty:1};
+  renderCart();
+}
+  
 function change(name,d){cart[name].qty+=d;if(cart[name].qty<=0)delete cart[name];renderCart()}
 function renderCart(){
   let entries=Object.entries(cart);
@@ -96,10 +126,64 @@ function openAdmin(){document.getElementById('admin').classList.remove('hidden')
 if (window.location.hash === '#admin') openAdmin();
 async function loginAdmin(){const pin=document.getElementById('adminPin').value;try{const r=await fetch('/api/menu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',pin})});const d=await r.json();if(!r.ok||!d.ok)throw new Error('Incorrect PIN');window.currentAdminPin=pin;adminUnlocked=true;document.getElementById('adminLogin').classList.add('hidden');document.getElementById('adminTools').classList.remove('hidden');renderAdminList()}catch(e){alert('PIN সঠিক নয় অথবা সার্ভার সেটআপ হয়নি।')}}
 function logoutAdmin(){adminUnlocked=false;window.currentAdminPin='';document.getElementById('adminTools').classList.add('hidden');document.getElementById('adminLogin').classList.remove('hidden');document.getElementById('adminPin').value='';}
-function saveMenuItem(){const c=document.getElementById('adminCategory').value,n=document.getElementById('adminName').value.trim(),p=Number(document.getElementById('adminPrice').value);if(!n||!Number.isFinite(p)||p<0){alert('Enter a valid item name and price.');return}menus[c].push([n,p]);persistMenus();document.getElementById('adminName').value='';document.getElementById('adminPrice').value='';}
-function editMenuItem(c,i){const old=menus[c][i],n=prompt('Item name:',old[0]);if(n===null)return;const p=prompt('Price in rupees:',old[1]);if(p===null)return;if(!n.trim()||!Number.isFinite(Number(p))||Number(p)<0){alert('Invalid name or price.');return}menus[c][i]=[n.trim(),Number(p)];persistMenus()}
+function saveMenuItem(){const c=document.getElementById('adminCategory').value,n=document.getElementById('adminName').value.trim(),p=Number(document.getElementById('adminPrice').value);if(!n||!Number.isFinite(p)||p<0){alert('Enter a valid item name and price.');return}menus[c].push([n,p,true]);persistMenus();document.getElementById('adminName').value='';document.getElementById('adminPrice').value='';}
+function editMenuItem(c,i){
+  const old=menus[c][i];
+  const n=prompt('Item name:',old[0]);
+  if(n===null)return;
+  const p=prompt('Price in rupees:',old[1]);
+  if(p===null)return;
+  if(!n.trim()||!Number.isFinite(Number(p))||Number(p)<0){
+    alert('Invalid name or price.');
+    return;
+  }
+  const available=old.length<3?true:old[2];
+  menus[c][i]=[n.trim(),Number(p),available];
+  persistMenus();
+}
 function deleteMenuItem(c,i){if(confirm('Delete '+menus[c][i][0]+'?')){menus[c].splice(i,1);persistMenus()}}
-function renderAdminList(){const el=document.getElementById('adminList');if(!el)return;el.innerHTML='';for(const [c,items] of Object.entries(menus)){const heading=document.createElement('h3');heading.textContent=({tea:'Tea & Coffee',shakes:'Shakes',snacks:'Snacks',special:'Special Snacks',combos:'Combo Meals'})[c];el.appendChild(heading);items.forEach(([name,price],i)=>{const row=document.createElement('div');row.className='admin-row';const info=document.createElement('span');info.textContent=name+' — ₹'+price;const actions=document.createElement('div');actions.className='admin-actions';const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>editMenuItem(c,i);const del=document.createElement('button');del.className='secondary';del.textContent='Delete';del.onclick=()=>deleteMenuItem(c,i);actions.append(edit,del);row.append(info,actions);el.appendChild(row)})}}
+function toggleAvailability(c,i){
+  const item=menus[c][i];
+  const available=item.length<3?true:item[2];
+  menus[c][i]=[item[0],item[1],!available];
+  persistMenus();
+}
+
+function renderAdminList(){
+  const el=document.getElementById('adminList');
+  if(!el)return;
+  el.innerHTML='';
+  for(const [c,items] of Object.entries(menus)){
+    const heading=document.createElement('h3');
+    heading.textContent=({tea:'Tea & Coffee',shakes:'Shakes',snacks:'Snacks',special:'Special Snacks',combos:'Combo Meals'})[c];
+    el.appendChild(heading);
+    items.forEach((item,i)=>{
+      const name=item[0],price=item[1];
+      const available=item.length<3?true:item[2];
+      const row=document.createElement('div');
+      row.className='admin-row';
+      const info=document.createElement('span');
+      info.textContent=name+' — ₹'+price+' — '+(available?'Available':'Out of Stock');
+      const actions=document.createElement('div');
+      actions.className='admin-actions';
+      const stock=document.createElement('button');
+      stock.className='secondary';
+      stock.textContent=available?'Set Out of Stock':'Set Available';
+      stock.onclick=()=>toggleAvailability(c,i);
+      const edit=document.createElement('button');
+      edit.className='secondary';
+      edit.textContent='Edit';
+      edit.onclick=()=>editMenuItem(c,i);
+      const del=document.createElement('button');
+      del.className='secondary';
+      del.textContent='Delete';
+      del.onclick=()=>deleteMenuItem(c,i);
+      actions.append(stock,edit,del);
+      row.append(info,actions);
+      el.appendChild(row);
+    });
+  }
+}
 
 renderMenu();renderCart();loadOnlineMenu();
 </script></body></html>
