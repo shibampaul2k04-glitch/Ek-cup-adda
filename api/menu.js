@@ -1,4 +1,5 @@
 
+
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 
@@ -42,7 +43,7 @@ function validMenus(menus) {
     menus[category].length <= 200 &&
     menus[category].every(item =>
       Array.isArray(item) &&
-      item.length === 2 &&
+      (item.length === 2 || item.length === 3) &&
       typeof item[0] === 'string' &&
       item[0].trim().length > 0 &&
       item[0].length <= 120 &&
@@ -50,7 +51,8 @@ function validMenus(menus) {
       typeof item[1] === 'number' &&
       Number.isFinite(item[1]) &&
       item[1] >= 0 &&
-      item[1] <= 100000
+      item[1] <= 100000 &&
+      (item.length === 2 || typeof item[2] === 'boolean')
     )
   );
 }
@@ -112,7 +114,5 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Unknown action' });
   } catch (error) {
     console.error('API error:', error.message);
-    return res.status(500).json({ error: 'Server error' });
-  }
+    return res.status(500).json({ error: 'Server }
 };
-
