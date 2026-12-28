@@ -73,7 +73,22 @@ async function persistMenus(){if(!adminUnlocked){alert('Please unlock Admin firs
 function renderMenu(){for(const [key,items] of Object.entries(menus)){document.getElementById(key).innerHTML=items.map(([name,price],i)=>`<div class="item"><div><strong>${name}</strong><span class="price">₹${price}</span></div><button onclick="add('${key}',${i})">Add +</button></div>`).join('')}}
 function add(k,i){const [name,price]=menus[k][i];cart[name]=cart[name]?{price,qty:cart[name].qty+1}:{price,qty:1};renderCart()}
 function change(name,d){cart[name].qty+=d;if(cart[name].qty<=0)delete cart[name];renderCart()}
-function renderCart(){let entries=Object.entries(cart);document.getElementById('cart').innerHTML=entries.length?entries.map(([n,v])=>`<div class="item"><div>${n}<div class="small">₹${v.price} × ${v.qty}</div></div><div class="qty"><button class="secondary" onclick="change(${JSON.stringify(n)},-1)">−</button>${v.qty}<button onclick="change(${JSON.stringify(n)},1)">+</button></div></div>`).join(''):'Your cart is empty.';document.getElementById('total').textContent='Total: ₹'+entries.reduce((s,[,v])=>s+v.price*v.qty,0)}
+function renderCart(){
+  let entries=Object.entries(cart);
+  document.getElementById('cart').innerHTML=entries.length?
+  entries.map(([n,v])=>{
+    let safe=n.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<div class="item" data-name="${safe}">
+      <div>${n}<div class="small">₹${v.price} × ${v.qty}</div></div>
+      <div class="qty">
+        <button class="secondary" onclick="change(this.closest('.item').dataset.name,-1)">−</button>
+        ${v.qty}
+        <button onclick="change(this.closest('.item').dataset.name,1)">+</button>
+      </div>
+    </div>`;
+  }).join(''):'Your cart is empty.';
+  document.getElementById('total').textContent='Total: ₹'+entries.reduce((s,[,v])=>s+v.price*v.qty,0);
+}
 function wa(number,msg){window.open('https://wa.me/'+number+'?text='+encodeURIComponent(msg),'_blank')}
 function sendOrder(){if(!Object.keys(cart).length){alert('Please add at least one item.');return}let name=document.getElementById('customer').value.trim(),phone=document.getElementById('phone').value.trim();if(!name||!phone){alert('Please enter your name and phone number.');return}let lines=Object.entries(cart).map(([n,v])=>`${n} x ${v.qty} = ₹${v.price*v.qty}`);let total=Object.values(cart).reduce((s,v)=>s+v.price*v.qty,0);wa(orderNumber,`EK CUP ADDA — NEW ORDER\nName: ${name}\nPhone: ${phone}\nType: ${document.getElementById('orderType').value}\n\n${lines.join('\n')}\n\nTotal: ₹${total}\nNotes: ${document.getElementById('notes').value||'None'}`)}
 function sendBooking(){let name=document.getElementById('bname').value.trim(),phone=document.getElementById('bphone').value.trim(),date=document.getElementById('bdate').value,time=document.getElementById('btime').value;if(!name||!phone||!date||!time){alert('Please fill name, phone, date and time.');return}wa(bookingNumber,`EK CUP ADDA — TABLE BOOKING REQUEST\nName: ${name}\nPhone: ${phone}\nGuests: ${document.getElementById('guests').value}\nDate: ${date}\nTime: ${time}\nRequest: ${document.getElementById('bnotes').value||'None'}\nPlease confirm availability.`)}
